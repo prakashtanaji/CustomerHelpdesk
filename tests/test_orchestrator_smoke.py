@@ -4,6 +4,7 @@ Checkpointing/tracing are still stubs (persistence/, tracing/callbacks.py) but
 aren't exercised by calling build_graph().invoke() directly, so these tests
 don't depend on them being implemented yet."""
 
+import asyncio
 import uuid
 
 import pytest
@@ -32,7 +33,9 @@ def test_routes_to_expected_intent_and_responds(message, expected_intent):
         "final_response": None,
         "trace_metadata": None,
     }
-    result = graph.invoke(state, config={"configurable": {"thread_id": state["session_id"]}})
+    result = asyncio.run(
+        graph.ainvoke(state, config={"configurable": {"thread_id": state["session_id"]}})
+    )
 
     assert result["intent"] == expected_intent
     assert result["final_response"]
