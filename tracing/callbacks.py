@@ -91,6 +91,8 @@ class HelpdeskTraceCallback(BaseCallbackHandler):
         )
 
     def estimated_cost_usd(self) -> float:
+        if settings.llm_provider != "anthropic":
+            return 0.0  # local/free providers (e.g. Ollama) have no token cost
         pricing = _PRICING.get(settings.anthropic_model)
         if not pricing:
             return 0.0

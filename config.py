@@ -2,8 +2,13 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    anthropic_api_key: str
+    llm_provider: str = "anthropic"  # "anthropic" | "ollama"
+
+    anthropic_api_key: str | None = None
     anthropic_model: str = "claude-sonnet-5"
+
+    ollama_model: str = "llama3.2"
+    ollama_base_url: str = "http://localhost:11434"
 
     langchain_tracing_v2: bool = False
     langchain_api_key: str | None = None
