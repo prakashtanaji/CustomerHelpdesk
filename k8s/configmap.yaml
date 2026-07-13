@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: helpdesk-config
+data:
+  ANTHROPIC_MODEL: "claude-sonnet-5"
+  LANGCHAIN_TRACING_V2: "false"
+  LANGCHAIN_PROJECT: "customer-helpdesk"
+  APP_HOST: "0.0.0.0"
+  APP_PORT: "8000"
+  LOG_LEVEL: "INFO"
+  TRACE_LOG_PATH: "logs/trace.log"
