@@ -1,5 +1,8 @@
-"""Smoke tests exercising the full graph end-to-end. TODO: unskip once the
-agent/tool node bodies are implemented (they currently raise NotImplementedError)."""
+"""Smoke tests exercising the full graph end-to-end. Require a real
+ANTHROPIC_API_KEY in .env — these make live LLM calls, no mocking framework used.
+Checkpointing/tracing are still stubs (persistence/, tracing/callbacks.py) but
+aren't exercised by calling build_graph().invoke() directly, so these tests
+don't depend on them being implemented yet."""
 
 import uuid
 
@@ -16,7 +19,6 @@ CASES = [
 ]
 
 
-@pytest.mark.skip(reason="Node bodies not implemented yet - initial scaffolding only")
 @pytest.mark.parametrize("message,expected_intent", CASES)
 def test_routes_to_expected_intent_and_responds(message, expected_intent):
     graph = build_graph()

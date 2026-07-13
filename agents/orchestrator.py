@@ -1,10 +1,11 @@
-"""High-level structure of the multi-agent flow. Sequential routing: the intent
-evaluator runs first, then exactly one of the four category sub-agents, then a
-final response-formatting step. Parallelism (when implemented) happens WITHIN
-the billing branch's tool calls, not across these branches.
+"""Multi-agent flow. Sequential routing: the intent evaluator runs first, then
+exactly one of the four category sub-agents, then a final response-formatting
+step. Parallelism happens WITHIN the billing branch's tool calls (Billing API +
+Outage API + Usage Data API called together), not across these branches — only
+one category branch ever executes per request.
 
-Node bodies are stubs for now (see agents/*_agent.py, agents/intent_evaluator.py) —
-this file establishes the graph shape, not the working implementation.
+Checkpointing (persistence/postgres_checkpointer.py) is still a stub returning
+None, so graph.compile() runs without persistence for now.
 """
 
 from langgraph.graph import END, StateGraph
@@ -19,7 +20,10 @@ from persistence.postgres_checkpointer import get_checkpointer
 
 
 def format_response_node(state: HelpdeskState) -> dict:
-    raise NotImplementedError
+    return {
+        "final_response": state.get("final_response") or "",
+        "trace_metadata": {"intent": state["intent"].value if state["intent"] else None},
+    }
 
 
 def route_by_intent(state: HelpdeskState) -> str:
