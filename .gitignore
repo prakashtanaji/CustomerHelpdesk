@@ -4,3 +4,17 @@
 
 # LangGraph
 .langgraph_api/
+
+# Secrets
+.env
+.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Logs
+logs/
+
