@@ -4,9 +4,7 @@ An Agent to ingest users/customers request, detrmine intent, call tools to extra
 
 ## Status
 
-Implemented: mocked tools + RAG vector store (`tools/`), the intent evaluator and all four sub-agents (`agents/`), and the orchestrator graph (`agents/orchestrator.py`) — `POST /message` can run end-to-end for intent classification and tool-using responses given a real `ANTHROPIC_API_KEY`.
-
-Still stubbed (`raise NotImplementedError` or a no-op): the mocked Redis cache and mocked Postgres checkpointer (`persistence/`), and the custom trace callback (`tracing/callbacks.py`) — so `app/main.py`'s `/message` endpoint will currently fail on `callback.summary()`. Calling `agents.orchestrator.build_graph().invoke(...)` directly (as the smoke tests do) works without those. See `PROMPTS_LOG.md` for the build history.
+Fully implemented end-to-end: mocked tools + RAG vector store (`tools/`), the intent evaluator and all four sub-agents (`agents/`), the orchestrator graph (`agents/orchestrator.py`), the mocked Redis cache and mocked Postgres checkpointer (`persistence/`), and the trace callback (`tracing/callbacks.py`). `POST /message` runs end-to-end given a real `ANTHROPIC_API_KEY`. See `PROMPTS_LOG.md` for the build history.
 
 ## Architecture (target)
 
