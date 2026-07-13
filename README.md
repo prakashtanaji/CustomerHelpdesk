@@ -2,9 +2,13 @@
 
 An Agent to ingest users/customers request, detrmine intent, call tools to extract transactional data, refer to  Business rules , run deterministic logic to advice on refund, run validattion and execute result action
 
-## Architecture
+## Status
 
-A multi-agent customer support system for a music subscription app, built with **LangChain** (sub-agents) + **LangGraph** (orchestration). All external systems (billing, outage, ticketing, RAG/vector DB, human chat, Redis, Postgres) are mocked in-process — there's nothing to stand up besides this app.
+This is the **initial scaffolding**: folder structure, the `Intent` enum/state schema, the LangGraph node/edge wiring, and tool/agent function signatures are in place, but node and tool bodies currently `raise NotImplementedError`. Running the app or the smoke tests will not yet produce a real response — implementation lands incrementally in follow-up commits/PRs. See `PROMPTS_LOG.md` for the build history.
+
+## Architecture (target)
+
+A multi-agent customer support system for a music subscription app, built with **LangChain** (sub-agents) + **LangGraph** (orchestration). All external systems (billing, outage, ticketing, RAG/vector DB, human chat, Redis, Postgres) will be mocked in-process — there's nothing to stand up besides this app.
 
 ```
 POST /message
@@ -63,11 +67,11 @@ curl -X POST http://localhost:8000/message \
   -d '{"message": "I was charged twice this month, I want a refund"}'
 ```
 
-Response includes `response`, `intent`, `session_id`, and a `trace` object (LLM call count, token usage, estimated cost, tool call count).
+Once implemented, the response will include `response`, `intent`, `session_id`, and a `trace` object (LLM call count, token usage, running cost, tool call count) — right now this call raises `NotImplementedError` inside the graph.
 
-Enable LangSmith tracing by setting `LANGCHAIN_TRACING_V2=true` and `LANGCHAIN_API_KEY` in `.env`.
+Enable LangSmith tracing by setting `LANGCHAIN_TRACING_V2=true` and `LANGCHAIN_API_KEY` in `.env` (this part already works, independent of the node stubs).
 
-Run the smoke tests (requires a real `ANTHROPIC_API_KEY`, makes live LLM calls):
+The smoke tests are marked `@pytest.mark.skip` until node bodies are implemented:
 
 ```bash
 pytest tests/test_orchestrator_smoke.py
