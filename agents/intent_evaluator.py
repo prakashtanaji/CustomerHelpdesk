@@ -1,14 +1,15 @@
-"""Classifies the incoming user message into an Intent.
+"""Classifies the incoming user message into an Intent, caching the result in
+the mocked Redis cache so an identical repeated message in the same session
+skips re-classification."""
 
-TODO: wire in the mocked Redis cache (persistence/redis_cache.py) once it's
-implemented, to skip re-classifying an identical repeated message in-session.
-"""
+import hashlib
 
 from langchain_core.messages import HumanMessage
 from langchain_core.prompts import ChatPromptTemplate
 
 from agents.llm import get_llm
-from agents.schemas import HelpdeskState, IntentClassification
+from agents.schemas import HelpdeskState, Intent, IntentClassification
+from persistence.redis_cache import get_cache
 
 INTENT_PROMPT = ChatPromptTemplate.from_messages([
     ("system",
@@ -27,10 +28,25 @@ def _build_chain():
     return INTENT_PROMPT | get_llm().with_structured_output(IntentClassification)
 
 
+def _cache_key(session_id: str, message: str) -> str:
+    message_hash = hashlib.sha256(message.encode()).hexdigest()[:16]
+    return f"intent:{session_id}:{message_hash}"
+
+
 async def intent_evaluator_node(state: HelpdeskState) -> dict:
-    chain = _build_chain()
-    result: IntentClassification = await chain.ainvoke({"message": state["user_message"]})
+    cache = get_cache()
+    key = _cache_key(state["session_id"], state["user_message"])
+
+    cached_intent = cache.get(key)
+    if cached_intent is not None:
+        intent = Intent(cached_intent)
+    else:
+        chain = _build_chain()
+        result: IntentClassification = await chain.ainvoke({"message": state["user_message"]})
+        intent = result.intent
+        cache.set(key, intent.value)
+
     return {
-        "intent": result.intent,
+        "intent": intent,
         "messages": [HumanMessage(content=state["user_message"])],
     }
